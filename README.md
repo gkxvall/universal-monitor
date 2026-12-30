@@ -12,6 +12,16 @@ You need two computers on the same network, both with internet access and a curr
 2. On the laptop, choose **This is my laptop** and enter the code.
 3. Choose Mirror, Extend or One window, and start sharing.
 
+## Settings
+
+| Group | Options |
+| --- | --- |
+| Extended screen (macOS) | Position, main screen, portrait or landscape, size |
+| Picture | Fit, rotation, flip, zoom, brightness, contrast, volume |
+| Stream | Sharp text or smooth motion, resolution, frame rate, data limit, pointer, sound |
+
+Picture settings can be changed from either computer.
+
 ## Extended mode
 
 A web page can only stream a screen that already exists; it cannot add one to the operating system.
