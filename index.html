@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Universal Monitor</title>
+    <meta name="description" content="Use another computer as a second screen for your laptop, from the browser." />
+    <meta name="theme-color" content="#ffb000" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!-- Home: the two screens are the two choices -->
+    <main data-page="home" class="home">
+      <header>
+        <p class="brand">Universal Monitor</p>
+        <h1>Use another computer as your laptop’s second screen</h1>
+        <p class="lede">Open this page on both computers, then pick what each one is.</p>
+      </header>
+      <nav class="desk" aria-label="Choose what this computer is">
+        <a class="device laptop" href="#share">
+          <span class="glass"><strong>This is my laptop</strong><span>Send its screen to the other computer</span></span>
+        </a>
+        <a class="device monitor" href="#display">
+          <span class="glass"><strong>This is the monitor</strong><span>Show the laptop’s screen here</span></span>
+        </a>
+      </nav>
+      <section class="notes" aria-label="Good to know">
+        <div>
+          <h2>Extended or mirrored</h2>
+          <p>Mirroring works straight away. An extended screen needs a one-time setup on the laptop, because browsers can’t add screens by themselves. The laptop page walks you through it.</p>
+        </div>
+        <div>
+          <h2>Best on the same network</h2>
+          <p>The picture goes directly between your computers whenever it can. Wired or 5 GHz Wi-Fi gives the least delay.</p>
+        </div>
+        <div>
+          <h2>Encrypted on the way</h2>
+          <p>A pairing service introduces the two computers. The video itself is encrypted between them and never stored.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Laptop -->
+    <main data-page="share" id="share" class="share" data-state="join" data-mode="mirror" hidden>
+      <header class="bar">
+        <a class="brand" href="#">Universal Monitor</a>
+        <p class="when-paired">Connected to a <span id="remote-size"></span> display</p>
+        <button type="button" id="leave" class="quiet when-paired">Disconnect</button>
+      </header>
+
+      <form id="join-form" class="join">
+        <h1>Enter the code on the monitor</h1>
+        <p>On the other computer, open this site and choose “This is the monitor”.</p>
+        <label for="code-input">Code</label>
+        <div class="code-row">
+          <input id="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="join-error" />
+          <button id="connect" class="primary">Connect</button>
+        </div>
+        <p id="join-error" class="error" role="alert"></p>
+      </form>
+
+      <div class="workspace">
+        <div class="stage">
+          <section class="setup-only">
+            <h1>What should the monitor show?</h1>
+            <div class="modes" role="radiogroup" aria-label="What to show">
+              <label><input type="radio" name="mode" value="mirror" checked /><span><strong>Mirror</strong>The same picture as this laptop</span></label>
+              <label><input type="radio" name="mode" value="extend" /><span><strong>Extend</strong>Extra space beside this laptop</span></label>
+              <label><input type="radio" name="mode" value="window" /><span><strong>One window</strong>A single app or browser tab</span></label>
+            </div>
+
+            <p class="mode-note" data-for="mirror">Your browser will ask what to share. Pick your entire screen.</p>
+            <p class="mode-note" data-for="window">Your browser will ask what to share. Pick the window, then keep working in your other apps. Leave the shared window open rather than minimised.</p>
+
+            <div class="mode-note" data-for="extend" id="extend-setup">
+              <div id="extend-mac" hidden>
+                <div class="extend-grid">
+                  <fieldset class="arrange-set">
+                    <legend>Where does the monitor sit?</legend>
+                    <div id="arrange" class="arrange" data-orientation="landscape" data-main="laptop">
+                      <label class="above"><input type="radio" name="position" value="above" /><span>Above</span></label>
+                      <label class="left"><input type="radio" name="position" value="left" /><span>Left</span></label>
+                      <div class="me">Laptop</div>
+                      <label class="right"><input type="radio" name="position" value="right" checked /><span>Right</span></label>
+                      <label class="below"><input type="radio" name="position" value="below" /><span>Below</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="fields">
+                    <fieldset class="seg">
+                      <legend>Main screen</legend>
+                      <div>
+                        <label><input type="radio" name="main" value="laptop" checked /><span>Laptop</span></label>
+                        <label><input type="radio" name="main" value="display" /><span>Monitor</span></label>
+                      </div>
+                    </fieldset>
+                    <fieldset class="seg">
+                      <legend>Orientation</legend>
+                      <div>
+                        <label><input type="radio" name="orientation" value="landscape" checked /><span>Landscape</span></label>
+                        <label><input type="radio" name="orientation" value="portrait" /><span>Portrait</span></label>
+                      </div>
+                    </fieldset>
+                    <label class="field">Screen size
+                      <select id="vsize">
+                        <option value="match" id="size-match">Match the display</option>
+                        <option value="1280x720">1280×720</option>
+                        <option value="1920x1080">1920×1080</option>
+                        <option value="2560x1440">2560×1440</option>
+                        <option value="3840x2160">3840×2160</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <h2>Create the screen</h2>
+                <p>Paste this into Terminal and leave that window open. It downloads a small helper from this site, builds it on your Mac and adds the screen. Press Ctrl+C there to remove it. If macOS asks to install developer tools, accept, then run it again.</p>
+                <pre tabindex="0"><code id="command"></code></pre>
+                <p class="actions"><button type="button" id="copy">Copy command</button><a href="/universal-display.m" target="_blank" rel="noopener">Read the helper’s code</a></p>
+              </div>
+              <div id="extend-windows" hidden>
+                <h2>Create the screen</h2>
+                <ol>
+                  <li>Install the free, open-source <a href="https://github.com/VirtualDrivers/Virtual-Display-Driver" target="_blank" rel="noopener">Virtual Display Driver</a>. It adds a screen that Windows treats as real.</li>
+                  <li>Press Windows+P and choose Extend.</li>
+                  <li>Open <a href="ms-settings:display">Display settings</a> to drag the new screen into position, set portrait or landscape, and choose the main screen.</li>
+                </ol>
+              </div>
+              <div id="extend-other" hidden>
+                <h2>Create the screen</h2>
+                <p>Plug an HDMI dummy adapter into this computer. It will act as if a monitor is attached. Then arrange the new screen in your system’s display settings.</p>
+              </div>
+              <p id="extended-status" class="status" role="status"></p>
+            </div>
+
+            <button type="button" id="start" class="primary big">Start sharing</button>
+            <p id="share-error" class="error" role="alert"></p>
+          </section>
+
+          <section class="live-only">
+            <video id="preview" muted playsinline aria-label="Preview of what the monitor shows"></video>
+            <p id="live-stats" class="nums"></p>
+            <p class="actions"><button type="button" id="switch">Share something else</button><button type="button" id="stop" class="danger">Stop sharing</button></p>
+          </section>
+        </div>
+
+        <aside aria-label="Settings">
+          <details open>
+            <summary>Stream quality</summary>
+            <div class="controls">
+              <label class="field">Prioritise
+                <select id="priority"><option value="detail">Sharp text</option><option value="motion">Smooth motion</option></select>
+              </label>
+              <label class="field">Resolution
+                <select id="resolution"><option value="0">Original</option><option value="1440">Up to 1440p</option><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option></select>
+              </label>
+              <label class="field">Frame rate
+                <select id="fps"><option value="60">60 fps</option><option value="30">30 fps</option><option value="15">15 fps</option></select>
+              </label>
+              <label class="field">Data limit
+                <select id="bitrate"><option value="40">40 Mb/s</option><option value="20" selected>20 Mb/s</option><option value="10">10 Mb/s</option><option value="4">4 Mb/s</option></select>
+              </label>
+              <label class="check"><input type="checkbox" id="cursor" checked />Show the mouse pointer</label>
+              <label class="check"><input type="checkbox" id="audio" />Send sound, where the browser allows it</label>
+              <p class="hint">Pointer and sound changes apply the next time you start sharing.</p>
+            </div>
+          </details>
+          <details open>
+            <summary>Picture on the monitor</summary>
+            <div class="controls" id="share-controls"></div>
+          </details>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Monitor -->
+    <main data-page="display" id="display" class="display" data-state="waiting" hidden>
+      <video id="video" playsinline aria-label="The other computer’s screen"></video>
+      <div class="waiting">
+        <p>On your laptop, open <strong id="site"></strong> and enter</p>
+        <h1 id="code" class="code">······</h1>
+        <p id="display-status" role="status"></p>
+        <p class="actions"><button type="button" class="fullscreen">Full screen</button><a href="#" class="home-link">Go back</a></p>
+      </div>
+      <p id="stats" class="stats nums" hidden></p>
+      <button type="button" id="unmute" hidden>Turn on sound</button>
+      <details id="display-panel" class="osd">
+        <summary>Settings</summary>
+        <div class="osd-body">
+          <div class="controls" id="display-controls"></div>
+          <p class="actions"><button type="button" class="fullscreen">Full screen</button><button type="button" id="disconnect" class="danger">Disconnect</button></p>
+        </div>
+      </details>
+    </main>
+  </body>
+</html>
