@@ -2,6 +2,12 @@
 
 Use another computer as your laptop's second screen, from the browser.
 
+**[Open Universal Monitor](https://universal-monitor.vercel.app)**
+
+## Quick start
+
+You need two computers on the same network, both with internet access and a current version of Chrome, Edge, Firefox or Safari.
+
 1. On the computer that will be the screen, open the site and choose **This is the monitor**. It shows a code.
 2. On the laptop, choose **This is my laptop** and enter the code.
 3. Choose Mirror, Extend or One window, and start sharing.
