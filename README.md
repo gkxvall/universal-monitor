@@ -30,6 +30,13 @@ A web page can only stream a screen that already exists; it cannot add one to th
 - **Windows**: install [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), then arrange the screen in Display settings.
 - **Anything else**: use an HDMI dummy adapter.
 
+## Troubleshooting
+
+- **The computers can't connect**: put both on the same network and turn off any VPN. Guest Wi-Fi often keeps devices apart.
+- **Nothing is shared on macOS**: allow the browser in System Settings > Privacy & Security > Screen & System Audio Recording, then restart it.
+- **The picture lags**: use a cable or 5 GHz Wi-Fi, or lower the resolution or data limit.
+- **The helper won't build on macOS**: run `xcode-select --install`, then run the command again.
+
 ## How it works
 
 Static site (Vite + TypeScript), no backend. Video travels directly between the two browsers over WebRTC and is encrypted. [PeerJS](https://peerjs.com)'s free public server handles pairing, so both computers need internet access to connect.
