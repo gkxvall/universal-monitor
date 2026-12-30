@@ -94,7 +94,7 @@ export function startShare(prefill: string) {
     const next = mine.connect(peerId(code), { reliable: true, serialization: "json", metadata: { client } });
     const timeout = setTimeout(() => {
       if (peer === mine && !conn)
-        leave("The computers found each other but couldn't connect. Put both on the same network and try again.");
+        leave("The two networks blocked the connection. Try again, turn off any VPN, or put both computers on the same Wi-Fi.");
     }, 20000);
     mine.on("error", (err) => {
       if (peer !== mine || conn) return;

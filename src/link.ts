@@ -69,9 +69,27 @@ export const cleanCode = (raw: string) =>
 
 export const peerId = (code: string) => PREFIX + code;
 
-export function openPeer(id?: string): Promise<Peer> {
+const STUN: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+
+/** Relay logins from our server. Without them only direct connections are possible. */
+async function rtcConfig(): Promise<RTCConfiguration> {
+  try {
+    const res = await fetch("/api/ice", { signal: AbortSignal.timeout(7000) });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const { iceServers } = await res.json();
+    if (!iceServers) throw new Error("no servers returned");
+    return { iceServers: [iceServers].flat() };
+  } catch (err) {
+    console.warn("No relay available, trying direct connections only:", err);
+    return { iceServers: STUN };
+  }
+}
+
+export async function openPeer(id?: string): Promise<Peer> {
+  const config = await rtcConfig();
   return new Promise((resolve, reject) => {
-    const peer = id ? new Peer(id, { debug: 1 }) : new Peer({ debug: 1 });
+    const options = { debug: 1, config };
+    const peer = id ? new Peer(id, options) : new Peer(options);
     const timer = setTimeout(() => fail(Object.assign(new Error("timeout"), { type: "timeout" })), 15000);
     const fail = (err: unknown) => {
       clearTimeout(timer);
@@ -82,6 +100,11 @@ export function openPeer(id?: string): Promise<Peer> {
     peer.once("open", () => {
       clearTimeout(timer);
       peer.off("error", fail);
+      // Relay logins expire, and a monitor may wait for days. New connections read this config.
+      const refresh = setInterval(async () => {
+        if (peer.destroyed) return clearInterval(refresh);
+        peer.options.config = await rtcConfig();
+      }, 60 * 60 * 1000);
       // The pairing server may drop idle sockets. Live video is unaffected; reconnect quietly.
       peer.on("disconnected", () => {
         const retry = () => {

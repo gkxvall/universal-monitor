@@ -16,7 +16,11 @@ A web page can only stream a screen that already exists; it cannot add one to th
 
 ## How it works
 
-Static site (Vite + TypeScript), no backend. Video travels over WebRTC and is encrypted between the two browsers. [PeerJS](https://peerjs.com)'s free public server handles pairing, and relays the encrypted stream if a direct connection is impossible. For heavy use, host your own PeerServer and TURN server and set them in `src/link.ts`.
+Vite + TypeScript, plus one Vercel function. Video travels over WebRTC and is encrypted between the two browsers. [PeerJS](https://peerjs.com)'s free public server handles pairing.
+
+### Different networks
+
+When a direct connection is blocked, the encrypted video goes through a [Cloudflare TURN](https://developers.cloudflare.com/realtime/turn/) relay. `api/ice.js` creates short-lived logins for it and needs two Vercel environment variables: `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`. Without them, only direct connections work.
 
 One browser tab drives one display. The monitor cannot send its mouse or keyboard back to the laptop.
 
